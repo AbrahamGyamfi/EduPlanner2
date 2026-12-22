@@ -30,7 +30,12 @@ class DatabaseManager:
             mongodb_uri = os.getenv('MONGODB_URI', 'mongodb://localhost:27017/')
             database_name = os.getenv('DATABASE_NAME', 'eduplanner')
             
-            self.client = MongoClient(mongodb_uri)
+            if mongodb_uri.startswith('mongomock://'):
+                # In-memory database for offline development (requirements-dev.txt)
+                import mongomock
+                self.client = mongomock.MongoClient()
+            else:
+                self.client = MongoClient(mongodb_uri)
             self.db = self.client[database_name]
             
             # Initialize all collections

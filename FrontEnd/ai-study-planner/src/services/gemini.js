@@ -5,7 +5,76 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 const API_KEY = 'MOVED_TO_BACKEND_ENV_VARIABLES';
 const genAI = new GoogleGenerativeAI(API_KEY);
 
+// Offline development: return fixed sample text instead of calling Gemini
+const USE_FAKE_AI = process.env.REACT_APP_AI_PROVIDER === 'fake';
+
+const FAKE_RESPONSES = {
+  summary: `## Sample Summary (offline mode)
+
+- Key concept: the main idea of the topic.
+- Example: a simple case that shows the idea in use.
+- Takeaway: review the definition and practise with examples.`,
+
+  quiz: `1. Sample question 1: which option is correct?
+A. Correct answer
+B. Wrong answer
+C. Wrong answer
+D. Wrong answer
+Correct answer: A
+Explanation: Option A is always correct in offline mode.
+
+2. Sample question 2: which option is correct?
+A. Correct answer
+B. Wrong answer
+C. Wrong answer
+D. Wrong answer
+Correct answer: A
+Explanation: Option A is always correct in offline mode.
+
+3. Sample question 3: which option is correct?
+A. Correct answer
+B. Wrong answer
+C. Wrong answer
+D. Wrong answer
+Correct answer: A
+Explanation: Option A is always correct in offline mode.
+
+4. Sample question 4: which option is correct?
+A. Correct answer
+B. Wrong answer
+C. Wrong answer
+D. Wrong answer
+Correct answer: A
+Explanation: Option A is always correct in offline mode.
+
+5. Sample question 5: which option is correct?
+A. Correct answer
+B. Wrong answer
+C. Wrong answer
+D. Wrong answer
+Correct answer: A
+Explanation: Option A is always correct in offline mode.`,
+
+  studyGuide: `## Sample Study Guide (offline mode)
+
+- Overview: what the topic covers.
+- Key terms: learn the main definitions.
+- Study tip: practise a little every day.`,
+
+  cwaAnalysis: `## Sample CWA Analysis (offline mode)
+
+- Performance: this is sample text, not an analysis of your results.
+- Recommendation: review your weakest course first.`,
+
+  behaviorInsights: `## Sample Behavior Insights (offline mode)
+
+- Consistency: this is sample text, not an analysis of your habits.
+- Recommendation: study at the same time each day.`,
+};
+
 export const generateSummary = async (topic, content = '') => {
+  if (USE_FAKE_AI) return FAKE_RESPONSES.summary;
+
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-pro" });
     
@@ -31,6 +100,8 @@ export const generateSummary = async (topic, content = '') => {
 };
 
 export const generateQuiz = async (topic, content = '') => {
+  if (USE_FAKE_AI) return FAKE_RESPONSES.quiz;
+
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-pro" });
     
@@ -58,6 +129,8 @@ export const generateQuiz = async (topic, content = '') => {
 };
 
 export const generateStudyGuide = async (topic, content = '') => {
+  if (USE_FAKE_AI) return FAKE_RESPONSES.studyGuide;
+
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-pro" });
     
@@ -86,6 +159,8 @@ export const generateStudyGuide = async (topic, content = '') => {
 };
 
 export const analyzeCWA = async (studentData) => {
+  if (USE_FAKE_AI) return FAKE_RESPONSES.cwaAnalysis;
+
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-pro" });
     
@@ -110,6 +185,8 @@ export const analyzeCWA = async (studentData) => {
 };
 
 export const generateBehaviorInsights = async (behaviorData) => {
+  if (USE_FAKE_AI) return FAKE_RESPONSES.behaviorInsights;
+
   try {
     const model = genAI.getGenerativeModel({ model: "gemini-pro" });
     

@@ -1,14 +1,14 @@
 """
 AI-powered endpoints for EduMaster application.
-This module provides enhanced AI features using the Gemini API.
+This module provides enhanced AI features using the model from ai_provider.
 """
 
 from flask import request, jsonify
 import logging
 import json
-import google.generativeai as genai
-import os
 from dotenv import load_dotenv
+
+from ai_provider import create_model
 
 # Load environment variables
 load_dotenv()
@@ -16,31 +16,24 @@ load_dotenv()
 # Get the logger
 logger = logging.getLogger(__name__)
 
-# Initialize Gemini API - will be done in register_ai_endpoints
-GEMINI_API_KEY = None
+# AI model - created in register_ai_endpoints
 model = None
 
-def initialize_gemini():
-    """Initialize the Gemini API with proper error handling."""
-    global GEMINI_API_KEY, model
+def initialize_model():
+    """Create the AI model selected by AI_PROVIDER."""
+    global model
     
-    GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
-    if not GEMINI_API_KEY:
-        logger.error("GEMINI_API_KEY not found in environment variables!")
-        raise ValueError("GEMINI_API_KEY environment variable is required")
-    
-    genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel('gemini-1.5-flash')
-    logger.info("Gemini API initialized successfully")
+    model = create_model()
+    logger.info("AI model initialized successfully")
 
 def register_ai_endpoints(app):
     """Register all AI-powered endpoints with the Flask app."""
     
-    # Initialize Gemini when registering endpoints
+    # Initialize the AI model when registering endpoints
     try:
-        initialize_gemini()
+        initialize_model()
     except Exception as e:
-        logger.error(f"Failed to initialize Gemini API: {e}")
+        logger.error(f"Failed to initialize AI model: {e}")
         return False
     
     @app.route('/ai-chat', methods=['POST'])

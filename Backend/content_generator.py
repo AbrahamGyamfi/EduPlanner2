@@ -8,8 +8,8 @@ import json
 import logging
 from datetime import datetime
 from flask import request, jsonify
-import google.generativeai as genai
 
+from ai_provider import create_model
 from database import files_collection, quizzes_collection, summaries_collection, activities_collection
 from utils import validate_input, clean_json_response, log_user_action
 from file_handler import FileProcessor
@@ -24,16 +24,10 @@ class ContentGenerator:
         self._initialize_ai()
     
     def _initialize_ai(self):
-        """Initialize the Gemini AI model"""
+        """Initialize the AI model selected by AI_PROVIDER"""
         try:
-            gemini_api_key = os.getenv('GEMINI_API_KEY')
-            if not gemini_api_key:
-                logger.error("GEMINI_API_KEY not found in environment variables!")
-                raise ValueError("GEMINI_API_KEY environment variable is required")
-            
-            genai.configure(api_key=gemini_api_key)
-            self.model = genai.GenerativeModel('gemini-1.5-flash')
-            logger.info("Gemini AI model initialized successfully")
+            self.model = create_model()
+            logger.info("AI model initialized successfully")
             
         except Exception as e:
             logger.error(f"Failed to initialize AI model: {e}")

@@ -112,6 +112,64 @@ npm start
 
 The frontend will run on `http://localhost:3000`
 
+## Running Offline
+
+You can run EduMaster on Linux without internet, a Gemini API key, a MongoDB server or Docker. You only need internet once, to install the dependencies.
+
+AI replies are fixed sample text, and the database is kept in memory, so **accounts and other saved data are lost when the backend stops**.
+
+### 1. Install (needs internet)
+
+```bash
+cd Backend
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.offline.example .env
+
+cd ../FrontEnd/ai-study-planner
+npm ci
+cp .env.offline.example .env.local
+```
+
+If you already have a `.env` or `.env.local`, back it up first because `cp` replaces it.
+
+### 2. Run (no internet needed)
+
+Start the backend from the `Backend` directory:
+```bash
+source venv/bin/activate
+python server.py
+```
+
+Start the frontend from the `FrontEnd/ai-study-planner` directory in a second terminal:
+```bash
+npm start
+```
+
+### 3. Test
+
+From the `Backend` directory, with the virtual environment active:
+```bash
+python -m pytest tests
+```
+
+### Switching back
+
+| Setting | Offline | Default |
+| --- | --- | --- |
+| `AI_PROVIDER` (Backend `.env`) | `fake` | `gemini`, needs `GEMINI_API_KEY` |
+| `MONGODB_URI` (Backend `.env`) | `mongomock://` | `mongodb://localhost:27017/` |
+| `REACT_APP_AI_PROVIDER` (frontend `.env.local`) | `fake` | not set |
+
+Restart both servers after changing these settings.
+
+### Offline limits
+
+- Email notifications are not sent.
+- The photo on the login page does not load.
+- Reading text from images needs the Tesseract program installed separately.
+
 ## Usage
 
 1. **Sign Up/Login**: Create an account or log in to an existing one
